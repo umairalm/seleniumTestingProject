@@ -1,6 +1,7 @@
 package pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
@@ -62,10 +63,18 @@ public class loginPage {
     }
 
     public boolean userNameRequiredText() {
-        return userNameRequired.isDisplayed();
+        try {
+            return userNameRequired.isDisplayed();
+        } catch (NoSuchElementException e) {
+            return false;
+        }
     }
 
     public boolean passwordRequiredText() {
-        return passwordRequired.isDisplayed();
+        try {
+            return passwordRequired.isDisplayed();
+        } catch (NoSuchElementException e) {
+            return false;
+        }
     }
 }
