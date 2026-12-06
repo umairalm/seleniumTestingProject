@@ -134,6 +134,10 @@ public class pimPage {
         enterText(employeeId, id);
     }
 
+    public String getEmployeeIdFilter() {
+        return employeeId.getDomProperty("value");
+    }
+
     public void selectEmployeeName(String searchText, String suggestion) {
         enterText(employeeName, searchText);
         clickOption(suggestion);
@@ -174,17 +178,31 @@ public class pimPage {
 
     public String addRandomEmployee() {
         Faker faker = new Faker();
+        return addEmployee(faker.name().firstName(), faker.name().firstName(), faker.name().lastName());
+    }
+
+    public String addEmployee(String firstName, String middleName, String lastName) {
         clickAdd();
-        enterText(firstNameInput, faker.name().firstName());
-        enterText(middleNameInput, faker.name().firstName());
-        enterText(lastNameInput, faker.name().lastName());
+        enterText(firstNameInput, firstName);
+        enterText(middleNameInput, middleName);
+        enterText(lastNameInput, lastName);
         String id = wait.until(driver -> {
             String value = newEmployeeId.getDomProperty("value");
             return value == null || value.isBlank() ? null : value;
         });
-        click(saveEmployeeBtn);
+        submitEmployeeForm();
         wait.until(ExpectedConditions.urlContains("/pim/viewPersonalDetails/empNumber/"));
         return id;
+    }
+
+    public void submitEmployeeForm() {
+        click(saveEmployeeBtn);
+    }
+
+    public void waitForRequiredNameErrors() {
+        By requiredNameErrors = By.xpath("//input[@name='firstName' or @name='lastName']"
+                + "/parent::div/following-sibling::span[normalize-space()='Required']");
+        wait.until(ExpectedConditions.numberOfElementsToBe(requiredNameErrors, 2));
     }
 
     public void toggleFilters() {
@@ -233,12 +251,16 @@ public class pimPage {
             return currentName != null && !currentName.isBlank();
         });
         enterText(firstNameInput, firstName);
-        click(saveEmployeeBtn);
+        submitEmployeeForm();
         wait.until(ExpectedConditions.visibilityOf(updateSuccessToast));
     }
 
     public String getEmployeeFirstAndMiddleNames(String id) {
         return findEmployeeRow(id).findElements(ROW_CELLS).get(2).getText().trim();
+    }
+
+    public String getEmployeeLastName(String id) {
+        return findEmployeeRow(id).findElements(ROW_CELLS).get(3).getText().trim();
     }
 
     public void openDeleteDialogForEmployee(String id) {
@@ -302,10 +324,10 @@ public class pimPage {
     }
 
     private WebElement findEmployeeRow(String id) {
-        return wait.until(driver -> employeeRows.stream()
+        return wait.until(ExpectedConditions.refreshed(driver -> employeeRows.stream()
                 .filter(row -> rowHasId(row, id))
                 .findFirst()
-                .orElse(null));
+                .orElse(null)));
     }
 
     private boolean rowHasId(WebElement row, String id) {

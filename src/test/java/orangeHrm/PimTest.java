@@ -1,5 +1,6 @@
 package orangeHrm;
 
+import com.github.javafaker.Faker;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -7,51 +8,75 @@ import pages.loginPage;
 import pages.pimPage;
 import utilities.Driver;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PimTest {
 
     private pimPage pim;
-    private String employeeId;
 
     @BeforeEach
-    void createEmployee() {
+    void openEmployeeList() {
         Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
         new loginPage().login("Admin", "admin123");
         pim = new pimPage();
         pim.open();
-        employeeId = pim.addRandomEmployee();
     }
 
     @Test
-    void addEmployeeAppearsInEmployeeList() {
-        searchForEmployee();
+    void canFindNewEmployeeById() {
+        Faker faker = new Faker();
+        String firstName = faker.name().firstName();
+        String middleName = faker.name().firstName();
+        String lastName = faker.name().lastName();
+        String employeeId = pim.addEmployee(firstName, middleName, lastName);
+
+        searchForEmployee(employeeId);
+        assertEquals(firstName + " " + middleName, pim.getEmployeeFirstAndMiddleNames(employeeId));
+        assertEquals(lastName, pim.getEmployeeLastName(employeeId));
     }
 
     @Test
-    void updateEmployeeFirstName() {
-        String updatedFirstName = "UpdatedEmployee";
+    void cannotAddEmployeeWithoutFirstAndLastName() {
+        pim.clickAdd();
+        pim.submitEmployeeForm();
+        pim.waitForRequiredNameErrors();
+    }
 
-        searchForEmployee();
+    @Test
+    void resetClearsEmployeeIdFilter() {
+        pim.enterEmployeeId("1234");
+        assertEquals("1234", pim.getEmployeeIdFilter());
+
+        pim.reset();
+        assertEquals("", pim.getEmployeeIdFilter());
+    }
+
+    @Test
+    void canChangeEmployeeFirstName() {
+        String employeeId = pim.addRandomEmployee();
+        String newFirstName = "UpdatedEmployee";
+
+        searchForEmployee(employeeId);
         pim.editEmployee(employeeId);
-        pim.updateEmployeeFirstName(updatedFirstName);
+        pim.updateEmployeeFirstName(newFirstName);
 
-        searchForEmployee();
+        searchForEmployee(employeeId);
         String savedNames = pim.getEmployeeFirstAndMiddleNames(employeeId);
-        assertTrue(savedNames.equals(updatedFirstName) || savedNames.startsWith(updatedFirstName + " "),
-                "Expected first name " + updatedFirstName + " for employee " + employeeId
-                        + " but the list showed " + savedNames);
+        assertTrue(savedNames.equals(newFirstName) || savedNames.startsWith(newFirstName + " "),
+                "Expected the name to start with " + newFirstName + ", but found " + savedNames);
     }
 
     @Test
-    void deleteNewlyCreatedEmployee() {
-        searchForEmployee();
+    void deletedEmployeeDisappearsFromSearch() {
+        String employeeId = pim.addRandomEmployee();
+        searchForEmployee(employeeId);
         pim.openDeleteDialogForEmployee(employeeId);
         pim.confirmDelete();
         pim.waitForNoEmployeesFound();
     }
 
-    private void searchForEmployee() {
+    private void searchForEmployee(String employeeId) {
         pim.open();
         pim.enterEmployeeId(employeeId);
         pim.search();
