@@ -1,0 +1,273 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import utilities.Driver;
+
+import java.time.Duration;
+import java.util.List;
+
+public class pimPage {
+
+    private static final By ROW_CELLS = By.cssSelector(".oxd-table-cell");
+    private static final By ROW_CHECKBOX = By.cssSelector(".oxd-checkbox-input");
+    private static final By ROW_EDIT_BUTTON =
+            By.xpath(".//button[.//i[contains(@class, 'bi-pencil-fill')]]");
+    private static final By ROW_DELETE_BUTTON =
+            By.xpath(".//button[.//i[contains(@class, 'bi-trash')]]");
+
+    private final WebDriverWait wait;
+
+    @FindBy(linkText = "PIM")
+    private WebElement pimLink;
+
+    @FindBy(xpath = "//label[normalize-space()='Employee Name']/../following-sibling::div//input")
+    WebElement employeeName;
+
+    @FindBy(xpath = "//label[normalize-space()='Employee Id']/../following-sibling::div//input")
+    WebElement employeeId;
+
+    @FindBy(xpath = "//label[normalize-space()='Employment Status']/../following-sibling::div//div[contains(concat(' ', normalize-space(@class), ' '), ' oxd-select-text ')]")
+    WebElement employmentStatus;
+
+    @FindBy(xpath = "//label[normalize-space()='Include']/../following-sibling::div//div[contains(concat(' ', normalize-space(@class), ' '), ' oxd-select-text ')]")
+    WebElement include;
+
+    @FindBy(xpath = "//label[normalize-space()='Supervisor Name']/../following-sibling::div//input")
+    WebElement supervisorName;
+
+    @FindBy(xpath = "//label[normalize-space()='Job Title']/../following-sibling::div//div[contains(concat(' ', normalize-space(@class), ' '), ' oxd-select-text ')]")
+    WebElement jobTitle;
+
+    @FindBy(xpath = "//label[normalize-space()='Sub Unit']/../following-sibling::div//div[contains(concat(' ', normalize-space(@class), ' '), ' oxd-select-text ')]")
+    WebElement subUnit;
+
+    @FindBy(xpath = "//button[@type='submit' and normalize-space()='Search']")
+    WebElement searchBtn;
+
+    @FindBy(xpath = "//button[normalize-space()='Reset']")
+    WebElement resetBtn;
+
+    @FindBy(xpath = "//button[normalize-space()='Add']")
+    WebElement addBtn;
+
+    @FindBy(css = ".oxd-table-filter-header button")
+    WebElement filterToggle;
+
+    @FindBy(css = "[role='listbox'] [role='option']")
+    List<WebElement> dropdownOptions;
+
+    @FindBy(className = "oxd-table")
+    WebElement employeeTable;
+
+    @FindBy(css = ".oxd-table-header [role='columnheader']")
+    List<WebElement> columnHeaders;
+
+    @FindBy(css = ".oxd-table-body .oxd-table-row")
+    List<WebElement> employeeRows;
+
+    @FindBy(css = ".oxd-table-body .oxd-table-cell")
+    List<WebElement> employeeCells;
+
+    @FindBy(css = ".oxd-table-header .oxd-checkbox-input")
+    WebElement selectAllCheckbox;
+
+    @FindBy(css = ".oxd-table-body .oxd-checkbox-input")
+    List<WebElement> employeeCheckboxes;
+
+    @FindBy(css = ".oxd-table-body button:has(.bi-pencil-fill)")
+    List<WebElement> editButtons;
+
+    @FindBy(css = ".oxd-table-body button:has(.bi-trash)")
+    List<WebElement> deleteButtons;
+
+    @FindBy(xpath = "//button[contains(normalize-space(),'Delete Selected')]")
+    WebElement deleteSelectedBtn;
+
+    @FindBy(xpath = "//span[contains(normalize-space(),'Record') and contains(normalize-space(),'Found')]")
+    WebElement recordCount;
+
+    @FindBy(css = ".oxd-pagination button")
+    List<WebElement> paginationButtons;
+
+    @FindBy(className = "oxd-dialog-container")
+    WebElement deleteDialog;
+
+    @FindBy(xpath = "//div[contains(@class,'oxd-dialog-container')]//button[contains(normalize-space(),'Yes, Delete')]")
+    WebElement confirmDeleteBtn;
+
+    @FindBy(xpath = "//div[contains(@class,'oxd-dialog-container')]//button[contains(normalize-space(),'No, Cancel')]")
+    WebElement cancelDeleteBtn;
+
+    public pimPage() {
+        wait = new WebDriverWait(Driver.getDriver(), Duration.ofSeconds(10));
+        PageFactory.initElements(Driver.getDriver(), this);
+    }
+
+    public void open() {
+        click(pimLink);
+        wait.until(ExpectedConditions.visibilityOf(searchBtn));
+    }
+
+    public void enterEmployeeId(String id) {
+        enterText(employeeId, id);
+    }
+
+    public void selectEmployeeName(String searchText, String suggestion) {
+        enterText(employeeName, searchText);
+        clickOption(suggestion);
+    }
+
+    public void selectSupervisorName(String searchText, String suggestion) {
+        enterText(supervisorName, searchText);
+        clickOption(suggestion);
+    }
+
+    public void selectEmploymentStatus(String value) {
+        selectDropdownOption(employmentStatus, value);
+    }
+
+    public void selectInclude(String value) {
+        selectDropdownOption(include, value);
+    }
+
+    public void selectJobTitle(String value) {
+        selectDropdownOption(jobTitle, value);
+    }
+
+    public void selectSubUnit(String value) {
+        selectDropdownOption(subUnit, value);
+    }
+
+    public void search() {
+        click(searchBtn);
+    }
+
+    public void reset() {
+        click(resetBtn);
+    }
+
+    public void clickAdd() {
+        click(addBtn);
+    }
+
+    public void toggleFilters() {
+        click(filterToggle);
+    }
+
+    public String getRecordCountText() {
+        return wait.until(ExpectedConditions.visibilityOf(recordCount)).getText();
+    }
+
+    public List<String> getColumnHeaders() {
+        return columnHeaders.stream()
+                .map(WebElement::getText)
+                .filter(label -> !label.isBlank())
+                .toList();
+    }
+
+    public List<List<String>> getEmployeeRows() {
+        return employeeRows.stream()
+                .map(row -> row.findElements(ROW_CELLS).stream()
+                        .map(WebElement::getText)
+                        .toList())
+                .toList();
+    }
+
+    public boolean hasEmployeeWithId(String id) {
+        return employeeRows.stream().anyMatch(row -> rowHasId(row, id));
+    }
+
+    public void waitForEmployeeWithId(String id) {
+        findEmployeeRow(id);
+    }
+
+    public void editEmployee(String id) {
+        click(findEmployeeRow(id).findElement(ROW_EDIT_BUTTON));
+    }
+
+    public void openDeleteDialogForEmployee(String id) {
+        click(findEmployeeRow(id).findElement(ROW_DELETE_BUTTON));
+        wait.until(ExpectedConditions.visibilityOf(deleteDialog));
+    }
+
+    public void selectEmployee(String id) {
+        selectCheckbox(findEmployeeRow(id).findElement(ROW_CHECKBOX));
+    }
+
+    public void selectAllEmployees() {
+        selectCheckbox(selectAllCheckbox);
+    }
+
+    public void openDeleteSelectedDialog() {
+        click(deleteSelectedBtn);
+        wait.until(ExpectedConditions.visibilityOf(deleteDialog));
+    }
+
+    public void confirmDelete() {
+        click(confirmDeleteBtn);
+        wait.until(ExpectedConditions.invisibilityOf(deleteDialog));
+    }
+
+    public void cancelDelete() {
+        click(cancelDeleteBtn);
+        wait.until(ExpectedConditions.invisibilityOf(deleteDialog));
+    }
+
+    public void goToPage(int pageNumber) {
+        String pageText = Integer.toString(pageNumber);
+        WebElement pageButton = wait.until(driver -> paginationButtons.stream()
+                .filter(button -> pageText.equals(button.getText().trim()))
+                .findFirst()
+                .orElse(null));
+        click(pageButton);
+    }
+
+    private void click(WebElement element) {
+        wait.until(ExpectedConditions.elementToBeClickable(element)).click();
+    }
+
+    private void enterText(WebElement field, String value) {
+        WebElement input = wait.until(ExpectedConditions.elementToBeClickable(field));
+        input.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
+        input.sendKeys(value);
+    }
+
+    private void selectDropdownOption(WebElement dropdown, String value) {
+        click(dropdown);
+        clickOption(value);
+    }
+
+    private void clickOption(String label) {
+        WebElement option = wait.until(driver -> dropdownOptions.stream()
+                .filter(element -> element.isDisplayed() && label.equals(element.getText().trim()))
+                .findFirst()
+                .orElse(null));
+        click(option);
+    }
+
+    private WebElement findEmployeeRow(String id) {
+        return wait.until(driver -> employeeRows.stream()
+                .filter(row -> rowHasId(row, id))
+                .findFirst()
+                .orElse(null));
+    }
+
+    private boolean rowHasId(WebElement row, String id) {
+        List<WebElement> cells = row.findElements(ROW_CELLS);
+        // The employee ID follows the selection checkbox.
+        return cells.size() > 1 && id.equals(cells.get(1).getText().trim());
+    }
+
+    private void selectCheckbox(WebElement checkbox) {
+        WebElement input = checkbox.findElement(By.xpath("../input[@type='checkbox']"));
+        if (!input.isSelected()) {
+            click(checkbox);
+        }
+    }
+}
