@@ -44,6 +44,14 @@
             <version>4.0.0-M1</version>
             <scope>test</scope>
         </dependency>
+
+        <dependency>
+            <groupId>net.datafaker</groupId>
+            <artifactId>datafaker</artifactId>
+            <version>3.0.0</version>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -52,29 +60,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.5</version>
-            </plugin>
-
-            <plugin>
-                <groupId>org.pitest</groupId>
-                <artifactId>pitest-maven</artifactId>
-                <version>1.30.2</version>
-
-                <configuration>
-                    <targetClasses>
-                        <param>sort.BubbleSort</param>
-                    </targetClasses>
-                    <targetTests>
-                        <param>pages.BubbleSortTest</param>
-                    </targetTests>
-                </configuration>
-
-                <dependencies>
-                    <dependency>
-                        <groupId>org.pitest</groupId>
-                        <artifactId>pitest-junit5-plugin</artifactId>
-                        <version>1.2.3</version>
-                    </dependency>
-                </dependencies>
             </plugin>
         </plugins>
     </build>

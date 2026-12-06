@@ -104,6 +104,51 @@ public class pimPage {
     @FindBy(xpath = "//div[contains(@class,'oxd-dialog-container')]//button[contains(normalize-space(),'No, Cancel')]")
     WebElement cancelDeleteBtn;
 
+//    Add employee tab
+
+    @FindBy(xpath = "//li[contains(@class,'--visited')]//a[normalize-space()='Add Employee']")
+    WebElement addEmployeeTab;
+
+    @FindBy(css = ".orangehrm-middlename")
+    WebElement enterNewEmpMiddleName;
+
+    @FindBy(css = ".orangehrm-firstname")
+    WebElement enterNewEmpFirstName;
+
+    @FindBy(css = ".orangehrm-lastname")
+    WebElement enterNewEmpLastName;
+
+    @FindBy(css = ".oxd-grid-2 .oxd-input")
+    WebElement enterEmployeeId;
+
+    @FindBy(css = ".employee-image-action")
+    WebElement addProfilePictureBtn;
+
+    @FindBy(css = ".oxd-switch-input")
+    WebElement createLoginDetailsToggle;
+
+    @FindBy(css = ".oxd-grid-2 .user-password-cell input[type='password']")
+    WebElement enterPassword;
+
+    @FindBy(css = ".oxd-grid-2 .oxd-grid-item:not(.user-password-cell) input[type='password']]")
+    WebElement confirmPassword;
+
+    @FindBy(css = ".oxd-input[autocomplete]")
+    WebElement enterUserName;
+
+    @FindBy(css = ".oxd-button--ghost")
+    WebElement cancelEmpBtn;
+
+    @FindBy(css = ".oxd-button--secondary")
+    WebElement saveEmpBtn;
+
+    @FindBy(xpath = "//label[normalize-space()='Enabled']/input")
+    WebElement enabledRadio;
+
+    @FindBy(xpath = "//label[normalize-space()='Disabled']/input")
+    WebElement disabledRadio;
+
+
     public pimPage() {
         wait = new WebDriverWait(Driver.getDriver(), Duration.ofSeconds(10));
         PageFactory.initElements(Driver.getDriver(), this);
@@ -269,5 +314,22 @@ public class pimPage {
         if (!input.isSelected()) {
             click(checkbox);
         }
+    }
+
+//    Add Employee Tab Methods
+    public boolean addEmployeeTabOpen(){
+        return addEmployeeTab.isDisplayed();
+    }
+
+    public void enterNewEmployeeDetails(String firstName, String middleName, String lastName, String empId, Boolean loginDetails ){
+        enterNewEmpFirstName.sendKeys(firstName);
+        enterNewEmpMiddleName.sendKeys(middleName);
+        enterNewEmpLastName.sendKeys(lastName);
+        if (loginDetails) {
+           enterUserName.sendKeys(firstName+"." + lastName);
+           enterPassword.sendKeys("newPassword12!");
+           confirmPassword.sendKeys("newPassword12!");
+        }
+        saveEmpBtn.click();
     }
 }
