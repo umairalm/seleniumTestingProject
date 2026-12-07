@@ -125,6 +125,9 @@ public class pimPage {
     @FindBy(xpath = "//li[contains(@class,'--visited')]//a[normalize-space()='Add Employee']")
     WebElement addEmployeeTab;
 
+    @FindBy(xpath = "//li[contains(@class,'--visited')]//a[normalize-space()='Employee List']")
+    WebElement employeeListTab;
+
     @FindBy(css = ".orangehrm-middlename")
     WebElement enterNewEmpMiddleName;
 
@@ -163,6 +166,9 @@ public class pimPage {
 
     @FindBy(xpath = "//label[normalize-space()='Disabled']/input")
     WebElement disabledRadio;
+
+    @FindBy(xpath = "//span[normalize-space(.)='No Records Found']")
+    private WebElement noRecordsFound;
 
 
     public pimPage() {
@@ -286,6 +292,10 @@ public class pimPage {
                 By.xpath("//span[normalize-space()='No Records Found']")));
     }
 
+    public boolean noRecordFindDisplayed() {
+        return noRecordsFound.isDisplayed();
+    }
+
     public void editEmployee(String id) {
         click(findEmployeeRow(id).findElement(ROW_EDIT_BUTTON));
     }
@@ -393,6 +403,10 @@ public class pimPage {
         return addEmployeeTab.isDisplayed();
     }
 
+    public WebElement successToast() {
+        return Driver.getDriver().findElement(By.cssSelector(".oxd-toast--success"));
+    }
+
     public void enterNewEmployeeDetails(String firstName, String middleName, String lastName, String empId, Boolean loginDetails ){
         enterNewEmpFirstName.sendKeys(firstName);
         enterNewEmpMiddleName.sendKeys(middleName);
@@ -403,5 +417,12 @@ public class pimPage {
            confirmPassword.sendKeys("newPassword12!");
         }
         saveEmpBtn.click();
+    }
+
+    public void searchForEmployeeId(String employeeId) {
+        open();
+        enterEmployeeId(employeeId);
+        search();
+        waitForEmployeeWithId(employeeId);
     }
 }
