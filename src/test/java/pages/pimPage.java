@@ -1,5 +1,6 @@
 package pages;
 
+import com.github.javafaker.Faker;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
@@ -20,6 +21,9 @@ public class pimPage {
             By.xpath(".//button[.//i[contains(@class, 'bi-pencil-fill')]]");
     private static final By ROW_DELETE_BUTTON =
             By.xpath(".//button[.//i[contains(@class, 'bi-trash')]]");
+
+    private static final By DELETE_CONFIRM_BUTTON =
+            By.xpath("//button[contains(normalize-space(),'Yes, Delete')]");
 
     private final WebDriverWait wait;
 
@@ -55,6 +59,24 @@ public class pimPage {
 
     @FindBy(xpath = "//button[normalize-space()='Add']")
     WebElement addBtn;
+
+    @FindBy(name = "firstName")
+    private WebElement firstNameInput;
+
+    @FindBy(name = "middleName")
+    private WebElement middleNameInput;
+
+    @FindBy(name = "lastName")
+    private WebElement lastNameInput;
+
+    @FindBy(xpath = "//form[.//input[@name='firstName']]//label[normalize-space()='Employee Id']/../following-sibling::div//input")
+    private WebElement newEmployeeId;
+
+    @FindBy(xpath = "//form[.//input[@name='firstName']]//button[@type='submit' and normalize-space()='Save']")
+    private WebElement saveEmployeeBtn;
+
+    @FindBy(xpath = "//*[contains(@class,'oxd-toast--success')]//*[normalize-space()='Successfully Updated']")
+    private WebElement updateSuccessToast;
 
     @FindBy(css = ".oxd-table-filter-header button")
     WebElement filterToggle;
@@ -95,13 +117,7 @@ public class pimPage {
     @FindBy(css = ".oxd-pagination button")
     List<WebElement> paginationButtons;
 
-    @FindBy(className = "oxd-dialog-container")
-    WebElement deleteDialog;
-
-    @FindBy(xpath = "//div[contains(@class,'oxd-dialog-container')]//button[contains(normalize-space(),'Yes, Delete')]")
-    WebElement confirmDeleteBtn;
-
-    @FindBy(xpath = "//div[contains(@class,'oxd-dialog-container')]//button[contains(normalize-space(),'No, Cancel')]")
+    @FindBy(xpath = "//button[contains(normalize-space(),'No, Cancel')]")
     WebElement cancelDeleteBtn;
 
 //    Add employee tab
@@ -163,6 +179,10 @@ public class pimPage {
         enterText(employeeId, id);
     }
 
+    public String getEmployeeIdFilter() {
+        return employeeId.getDomProperty("value");
+    }
+
     public void selectEmployeeName(String searchText, String suggestion) {
         enterText(employeeName, searchText);
         clickOption(suggestion);
@@ -201,6 +221,35 @@ public class pimPage {
         click(addBtn);
     }
 
+    public String addRandomEmployee() {
+        Faker faker = new Faker();
+        return addEmployee(faker.name().firstName(), faker.name().firstName(), faker.name().lastName());
+    }
+
+    public String addEmployee(String firstName, String middleName, String lastName) {
+        clickAdd();
+        enterText(firstNameInput, firstName);
+        enterText(middleNameInput, middleName);
+        enterText(lastNameInput, lastName);
+        String id = wait.until(driver -> {
+            String value = newEmployeeId.getDomProperty("value");
+            return value == null || value.isBlank() ? null : value;
+        });
+        submitEmployeeForm();
+        wait.until(ExpectedConditions.urlContains("/pim/viewPersonalDetails/empNumber/"));
+        return id;
+    }
+
+    public void submitEmployeeForm() {
+        click(saveEmployeeBtn);
+    }
+
+    public void waitForRequiredNameErrors() {
+        By requiredNameErrors = By.xpath("//input[@name='firstName' or @name='lastName']"
+                + "/parent::div/following-sibling::span[normalize-space()='Required']");
+        wait.until(ExpectedConditions.numberOfElementsToBe(requiredNameErrors, 2));
+    }
+
     public void toggleFilters() {
         click(filterToggle);
     }
@@ -232,13 +281,36 @@ public class pimPage {
         findEmployeeRow(id);
     }
 
+    public void waitForNoEmployeesFound() {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//span[normalize-space()='No Records Found']")));
+    }
+
     public void editEmployee(String id) {
         click(findEmployeeRow(id).findElement(ROW_EDIT_BUTTON));
     }
 
+    public void updateEmployeeFirstName(String firstName) {
+        wait.until(driver -> {
+            String currentName = firstNameInput.getDomProperty("value");
+            return currentName != null && !currentName.isBlank();
+        });
+        enterText(firstNameInput, firstName);
+        submitEmployeeForm();
+        wait.until(ExpectedConditions.visibilityOf(updateSuccessToast));
+    }
+
+    public String getEmployeeFirstAndMiddleNames(String id) {
+        return findEmployeeRow(id).findElements(ROW_CELLS).get(2).getText().trim();
+    }
+
+    public String getEmployeeLastName(String id) {
+        return findEmployeeRow(id).findElements(ROW_CELLS).get(3).getText().trim();
+    }
+
     public void openDeleteDialogForEmployee(String id) {
         click(findEmployeeRow(id).findElement(ROW_DELETE_BUTTON));
-        wait.until(ExpectedConditions.visibilityOf(deleteDialog));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(DELETE_CONFIRM_BUTTON));
     }
 
     public void selectEmployee(String id) {
@@ -251,17 +323,17 @@ public class pimPage {
 
     public void openDeleteSelectedDialog() {
         click(deleteSelectedBtn);
-        wait.until(ExpectedConditions.visibilityOf(deleteDialog));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(DELETE_CONFIRM_BUTTON));
     }
 
     public void confirmDelete() {
-        click(confirmDeleteBtn);
-        wait.until(ExpectedConditions.invisibilityOf(deleteDialog));
+        wait.until(ExpectedConditions.elementToBeClickable(DELETE_CONFIRM_BUTTON)).click();
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(DELETE_CONFIRM_BUTTON));
     }
 
     public void cancelDelete() {
         click(cancelDeleteBtn);
-        wait.until(ExpectedConditions.invisibilityOf(deleteDialog));
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(DELETE_CONFIRM_BUTTON));
     }
 
     public void goToPage(int pageNumber) {
@@ -297,10 +369,10 @@ public class pimPage {
     }
 
     private WebElement findEmployeeRow(String id) {
-        return wait.until(driver -> employeeRows.stream()
+        return wait.until(ExpectedConditions.refreshed(driver -> employeeRows.stream()
                 .filter(row -> rowHasId(row, id))
                 .findFirst()
-                .orElse(null));
+                .orElse(null)));
     }
 
     private boolean rowHasId(WebElement row, String id) {
