@@ -15,22 +15,22 @@ public class SearchTest {
 
     private pimPage pimPage = new pimPage();
 
-//    @BeforeEach
-//    void openEmployeeList() {
-//        Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
-//        new loginPage().login("Admin", "admin123");
-//        pimPage.open();
-//    }
+    @BeforeEach
+    void openEmployeeList() {
+        Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
+        new loginPage().login("Admin", "admin123");
+        pimPage.open();
+    }
 
     @Test
     public void createuserAndSearch() {
 
-        Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
+//        Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
 
         Faker faker = new Faker();
 
-        loginPage loginPage = new loginPage();
-        loginPage.login("Admin", "admin123");
+//        loginPage loginPage = new loginPage();
+//        loginPage.login("Admin", "admin123");
 
         pimPage.clickAdd();
 

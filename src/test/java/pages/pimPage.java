@@ -404,13 +404,15 @@ public class pimPage {
     }
 
     public WebElement successToast() {
-        return Driver.getDriver().findElement(By.cssSelector(".oxd-toast--success"));
+        return wait.until(ExpectedConditions.visibilityOf(Driver.getDriver().findElement(By.cssSelector(".oxd-toast--success"))));
     }
 
     public void enterNewEmployeeDetails(String firstName, String middleName, String lastName, String empId, Boolean loginDetails ){
         enterNewEmpFirstName.sendKeys(firstName);
         enterNewEmpMiddleName.sendKeys(middleName);
         enterNewEmpLastName.sendKeys(lastName);
+        enterEmployeeId.clear();
+        enterEmployeeId.sendKeys(empId);
         if (loginDetails) {
            enterUserName.sendKeys(firstName+"." + lastName);
            enterPassword.sendKeys("newPassword12!");
