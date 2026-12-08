@@ -4,6 +4,7 @@ import net.datafaker.Faker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import pages.dashBoardPage;
 import pages.loginPage;
 import pages.pimPage;
 import utilities.Driver;
@@ -11,7 +12,7 @@ import utilities.Driver;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class SearchTest {
+public class UserCreationFlowTest {
 
     private pimPage pimPage = new pimPage();
 
@@ -22,15 +23,10 @@ public class SearchTest {
         pimPage.open();
     }
 
+    @Tag("@e2e")
     @Test
     public void createuserAndSearch() {
-
-//        Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
-
         Faker faker = new Faker();
-
-//        loginPage loginPage = new loginPage();
-//        loginPage.login("Admin", "admin123");
 
         pimPage.clickAdd();
 
@@ -52,6 +48,11 @@ public class SearchTest {
         pimPage.enterEmployeeId(empId);
         pimPage.search();
         assertTrue(pimPage.noRecordFindDisplayed());
+
+        dashBoardPage dashBoardPage = new dashBoardPage();
+        dashBoardPage.logout();
+
+        assertTrue(new loginPage().loginPageDisplayed());
 
 
         Driver.closeDriver();
