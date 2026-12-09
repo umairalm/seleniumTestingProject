@@ -4,9 +4,14 @@ import com.github.javafaker.Faker;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.ElementClickInterceptedException;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import pages.loginPage;
 import pages.pimPage;
 import utilities.Driver;
+
+import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -76,11 +81,104 @@ public class PimTest {
         pim.waitForNoEmployeesFound();
     }
 
+    @Test
+    void oneCharacterFirstName(){
+        Faker faker = new Faker();
+
+        String firstName = "A".repeat(1);
+        String lastName = faker.name().lastName();
+
+        createEmp(firstName,lastName);
+
+        assertTrue(pim.successToast().isDisplayed());
+    }
+
+    @Test
+    void oneCharacterLastName(){
+        Faker faker = new Faker();
+
+        String firstName = faker.name().firstName();
+        String lastName = "B".repeat(1);
+        createEmp(firstName,lastName);
+
+        assertTrue(pim.successToast().isDisplayed());
+    }
+
+    @Test
+    void thirtyCharacterFirstName(){
+        Faker faker = new Faker();
+
+        String firstName = "A".repeat(30);
+        String lastName = faker.name().lastName();
+
+        createEmp(firstName,lastName);
+
+        assertTrue(pim.successToast().isDisplayed());
+    }
+
+    @Test
+    void thirtyCharacterLastName(){
+        Faker faker = new Faker();
+
+        String firstName = faker.name().firstName();
+        String lastName = "B".repeat(30);
+
+        createEmp(firstName,lastName);
+
+        assertTrue(pim.successToast().isDisplayed());
+    }
+
+    @Test
+    void thirtyOneCharacterFirstName(){
+        Faker faker = new Faker();
+
+        String firstName = "A".repeat(31);
+        String lastName = faker.name().lastName();
+        createEmp(firstName,lastName);
+
+        assertTrue(pim.errorMsgDisplayed());
+    }
+
+    @Test
+    void thirtyOneCharacterLastName(){
+        Faker faker = new Faker();
+
+        String firstName = faker.name().firstName();
+        String lastName = "B".repeat(31);
+
+        createEmp(firstName,lastName);
+
+        assertTrue(pim.errorMsgDisplayed());
+    }
+
+
     private void searchForEmployee(String employeeId) {
         pim.open();
         pim.enterEmployeeId(employeeId);
         pim.search();
         pim.waitForEmployeeWithId(employeeId);
+    }
+
+    private void createEmp(String firstName, String lastName) {
+        pim.clickAdd();
+        pim.enterNewEmpFirstName.sendKeys(firstName);
+        pim.enterNewEmpLastName.sendKeys(lastName);
+        try {
+            pim.saveEmpBtn.click();
+
+            // Wait for the application to process the submission
+            Thread.sleep(1500);
+
+            // Verify employee was not saved
+            if (pim.addEmployeeTabOpen()) {
+                System.out.println("PASS: Employee was not saved due to validation.");
+            } else {
+                System.out.println("FAIL: Employee was saved with 31 characters.");
+            }
+
+        } catch (ElementClickInterceptedException | InterruptedException e) {
+            System.out.println("Save click was intercepted: " + e.getMessage());
+        }
     }
 
     @AfterEach

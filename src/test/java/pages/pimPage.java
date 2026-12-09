@@ -25,6 +25,9 @@ public class pimPage {
     private static final By DELETE_CONFIRM_BUTTON =
             By.xpath("//button[contains(normalize-space(),'Yes, Delete')]");
 
+    private static final By GET_EMP_ID =
+            By.cssSelector(".oxd-grid-2 .oxd-input");
+
     private final WebDriverWait wait;
 
     @FindBy(linkText = "PIM")
@@ -132,10 +135,10 @@ public class pimPage {
     WebElement enterNewEmpMiddleName;
 
     @FindBy(css = ".orangehrm-firstname")
-    WebElement enterNewEmpFirstName;
+    public WebElement enterNewEmpFirstName;
 
     @FindBy(css = ".orangehrm-lastname")
-    WebElement enterNewEmpLastName;
+    public WebElement enterNewEmpLastName;
 
     @FindBy(css = ".oxd-grid-2 .oxd-input")
     WebElement enterEmployeeId;
@@ -159,7 +162,7 @@ public class pimPage {
     WebElement cancelEmpBtn;
 
     @FindBy(css = ".oxd-button--secondary")
-    WebElement saveEmpBtn;
+    public WebElement saveEmpBtn;
 
     @FindBy(xpath = "//label[normalize-space()='Enabled']/input")
     WebElement enabledRadio;
@@ -170,6 +173,9 @@ public class pimPage {
     @FindBy(xpath = "//span[normalize-space(.)='No Records Found']")
     private WebElement noRecordsFound;
 
+    @FindBy(css = ".oxd-input-field-error-message")
+    private WebElement errorMsg;
+
 
     public pimPage() {
         wait = new WebDriverWait(Driver.getDriver(), Duration.ofSeconds(10));
@@ -179,6 +185,10 @@ public class pimPage {
     public void open() {
         click(pimLink);
         wait.until(ExpectedConditions.visibilityOf(searchBtn));
+    }
+
+    public boolean errorMsgDisplayed() {
+        return errorMsg.isDisplayed();
     }
 
     public void enterEmployeeId(String id) {
@@ -344,6 +354,12 @@ public class pimPage {
     public void cancelDelete() {
         click(cancelDeleteBtn);
         wait.until(ExpectedConditions.invisibilityOfElementLocated(DELETE_CONFIRM_BUTTON));
+    }
+
+    public String getEmployeeIdAddEmployee(){
+        wait.until(ExpectedConditions.visibilityOfElementLocated(GET_EMP_ID));
+        enterEmployeeId.click();
+        return enterEmployeeId.getAttribute("_value");
     }
 
     public void goToPage(int pageNumber) {
