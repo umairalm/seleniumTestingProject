@@ -88,9 +88,7 @@ public class PimTest {
         String firstName = "A".repeat(1);
         String lastName = faker.name().lastName();
 
-        createEmp(firstName,lastName);
-
-        assertTrue(pim.successToast().isDisplayed());
+        createEmpSaved(firstName,lastName);
     }
 
     @Test
@@ -99,9 +97,7 @@ public class PimTest {
 
         String firstName = faker.name().firstName();
         String lastName = "B".repeat(1);
-        createEmp(firstName,lastName);
-
-        assertTrue(pim.successToast().isDisplayed());
+        createEmpSaved(firstName,lastName);
     }
 
     @Test
@@ -111,9 +107,7 @@ public class PimTest {
         String firstName = "A".repeat(30);
         String lastName = faker.name().lastName();
 
-        createEmp(firstName,lastName);
-
-        assertTrue(pim.successToast().isDisplayed());
+        createEmpSaved(firstName,lastName);
     }
 
     @Test
@@ -123,9 +117,7 @@ public class PimTest {
         String firstName = faker.name().firstName();
         String lastName = "B".repeat(30);
 
-        createEmp(firstName,lastName);
-
-        assertTrue(pim.successToast().isDisplayed());
+        createEmpSaved(firstName,lastName);
     }
 
     @Test
@@ -134,9 +126,7 @@ public class PimTest {
 
         String firstName = "A".repeat(31);
         String lastName = faker.name().lastName();
-        createEmp(firstName,lastName);
-
-        assertTrue(pim.errorMsgDisplayed());
+        createEmpDenied(firstName,lastName);
     }
 
     @Test
@@ -146,9 +136,7 @@ public class PimTest {
         String firstName = faker.name().firstName();
         String lastName = "B".repeat(31);
 
-        createEmp(firstName,lastName);
-
-        assertTrue(pim.errorMsgDisplayed());
+        createEmpDenied(firstName,lastName);
     }
 
 
@@ -159,7 +147,15 @@ public class PimTest {
         pim.waitForEmployeeWithId(employeeId);
     }
 
-    private void createEmp(String firstName, String lastName) {
+    private void createEmpSaved(String firstName, String lastName) {
+        pim.clickAdd();
+        pim.enterNewEmpFirstName.sendKeys(firstName);
+        pim.enterNewEmpLastName.sendKeys(lastName);
+        pim.saveEmpBtn.click();
+        assertTrue(pim.successToast().isDisplayed());
+    }
+
+    private void createEmpDenied(String firstName, String lastName) {
         pim.clickAdd();
         pim.enterNewEmpFirstName.sendKeys(firstName);
         pim.enterNewEmpLastName.sendKeys(lastName);
@@ -170,16 +166,14 @@ public class PimTest {
             Thread.sleep(1500);
 
             // Verify employee was not saved
-            if (pim.addEmployeeTabOpen()) {
-                System.out.println("PASS: Employee was not saved due to validation.");
-            } else {
-                System.out.println("FAIL: Employee was saved with 31 characters.");
-            }
+            assertTrue(pim.addEmployeeTabOpen());
+            assertTrue(pim.addEmployeeTabOpen());
 
         } catch (ElementClickInterceptedException | InterruptedException e) {
             System.out.println("Save click was intercepted: " + e.getMessage());
         }
     }
+
 
     @AfterEach
     void closeBrowser() {
