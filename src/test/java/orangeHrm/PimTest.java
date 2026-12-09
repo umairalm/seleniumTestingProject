@@ -101,6 +101,25 @@ public class PimTest {
     }
 
     @Test
+    void twoCharacterFirstName(){
+        Faker faker = new Faker();
+
+        String firstName = "A".repeat(2);
+        String lastName = faker.name().lastName();
+
+        createEmpSaved(firstName,lastName);
+    }
+
+    @Test
+    void twoCharacterLastName(){
+        Faker faker = new Faker();
+
+        String firstName = faker.name().firstName();
+        String lastName = "B".repeat(2);
+        createEmpSaved(firstName,lastName);
+    }
+
+    @Test
     void thirtyCharacterFirstName(){
         Faker faker = new Faker();
 
@@ -116,6 +135,26 @@ public class PimTest {
 
         String firstName = faker.name().firstName();
         String lastName = "B".repeat(30);
+
+        createEmpSaved(firstName,lastName);
+    }
+
+    @Test
+    void twentyNineCharacterFirstName(){
+        Faker faker = new Faker();
+
+        String firstName = "A".repeat(29);
+        String lastName = faker.name().lastName();
+
+        createEmpSaved(firstName,lastName);
+    }
+
+    @Test
+    void twentyNineCharacterLastName(){
+        Faker faker = new Faker();
+
+        String firstName = faker.name().firstName();
+        String lastName = "B".repeat(29);
 
         createEmpSaved(firstName,lastName);
     }
