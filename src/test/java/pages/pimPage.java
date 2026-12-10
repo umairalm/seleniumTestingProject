@@ -25,6 +25,9 @@ public class pimPage {
     private static final By DELETE_CONFIRM_BUTTON =
             By.xpath("//button[contains(normalize-space(),'Yes, Delete')]");
 
+    private static final By GET_EMP_ID =
+            By.cssSelector(".oxd-grid-2 .oxd-input");
+
     private final WebDriverWait wait;
 
     @FindBy(linkText = "PIM")
@@ -120,6 +123,60 @@ public class pimPage {
     @FindBy(xpath = "//button[contains(normalize-space(),'No, Cancel')]")
     WebElement cancelDeleteBtn;
 
+//    Add employee tab
+
+    @FindBy(xpath = "//li[contains(@class,'--visited')]//a[normalize-space()='Add Employee']")
+    WebElement addEmployeeTab;
+
+    @FindBy(xpath = "//li[contains(@class,'--visited')]//a[normalize-space()='Employee List']")
+    WebElement employeeListTab;
+
+    @FindBy(css = ".orangehrm-middlename")
+    WebElement enterNewEmpMiddleName;
+
+    @FindBy(css = ".orangehrm-firstname")
+    public WebElement enterNewEmpFirstName;
+
+    @FindBy(css = ".orangehrm-lastname")
+    public WebElement enterNewEmpLastName;
+
+    @FindBy(css = ".oxd-grid-2 .oxd-input")
+    WebElement enterEmployeeId;
+
+    @FindBy(css = ".employee-image-action")
+    WebElement addProfilePictureBtn;
+
+    @FindBy(css = ".oxd-switch-input")
+    WebElement createLoginDetailsToggle;
+
+    @FindBy(css = ".oxd-grid-2 .user-password-cell input[type='password']")
+    WebElement enterPassword;
+
+    @FindBy(css = ".oxd-grid-2 .oxd-grid-item:not(.user-password-cell) input[type='password']]")
+    WebElement confirmPassword;
+
+    @FindBy(css = ".oxd-input[autocomplete]")
+    WebElement enterUserName;
+
+    @FindBy(css = ".oxd-button--ghost")
+    WebElement cancelEmpBtn;
+
+    @FindBy(css = ".oxd-button--secondary")
+    public WebElement saveEmpBtn;
+
+    @FindBy(xpath = "//label[normalize-space()='Enabled']/input")
+    WebElement enabledRadio;
+
+    @FindBy(xpath = "//label[normalize-space()='Disabled']/input")
+    WebElement disabledRadio;
+
+    @FindBy(xpath = "//span[normalize-space(.)='No Records Found']")
+    private WebElement noRecordsFound;
+
+    @FindBy(css = ".oxd-input-field-error-message")
+    private WebElement errorMsg;
+
+
     public pimPage() {
         wait = new WebDriverWait(Driver.getDriver(), Duration.ofSeconds(10));
         PageFactory.initElements(Driver.getDriver(), this);
@@ -128,6 +185,10 @@ public class pimPage {
     public void open() {
         click(pimLink);
         wait.until(ExpectedConditions.visibilityOf(searchBtn));
+    }
+
+    public boolean errorMsgDisplayed() {
+        return errorMsg.isDisplayed();
     }
 
     public void enterEmployeeId(String id) {
@@ -241,6 +302,10 @@ public class pimPage {
                 By.xpath("//span[normalize-space()='No Records Found']")));
     }
 
+    public boolean noRecordFindDisplayed() {
+        return noRecordsFound.isDisplayed();
+    }
+
     public void editEmployee(String id) {
         click(findEmployeeRow(id).findElement(ROW_EDIT_BUTTON));
     }
@@ -289,6 +354,12 @@ public class pimPage {
     public void cancelDelete() {
         click(cancelDeleteBtn);
         wait.until(ExpectedConditions.invisibilityOfElementLocated(DELETE_CONFIRM_BUTTON));
+    }
+
+    public String getEmployeeIdAddEmployee(){
+        wait.until(ExpectedConditions.visibilityOfElementLocated(GET_EMP_ID));
+        enterEmployeeId.click();
+        return enterEmployeeId.getAttribute("_value");
     }
 
     public void goToPage(int pageNumber) {
@@ -341,5 +412,35 @@ public class pimPage {
         if (!input.isSelected()) {
             click(checkbox);
         }
+    }
+
+//    Add Employee Tab Methods
+    public boolean addEmployeeTabOpen(){
+        return addEmployeeTab.isDisplayed();
+    }
+
+    public WebElement successToast() {
+        return wait.until(ExpectedConditions.visibilityOf(Driver.getDriver().findElement(By.cssSelector(".oxd-toast--success"))));
+    }
+
+    public void enterNewEmployeeDetails(String firstName, String middleName, String lastName, String empId, Boolean loginDetails ){
+        enterNewEmpFirstName.sendKeys(firstName);
+        enterNewEmpMiddleName.sendKeys(middleName);
+        enterNewEmpLastName.sendKeys(lastName);
+        enterEmployeeId.clear();
+        enterEmployeeId.sendKeys(empId);
+        if (loginDetails) {
+           enterUserName.sendKeys(firstName+"." + lastName);
+           enterPassword.sendKeys("newPassword12!");
+           confirmPassword.sendKeys("newPassword12!");
+        }
+        saveEmpBtn.click();
+    }
+
+    public void searchForEmployeeId(String employeeId) {
+        open();
+        enterEmployeeId(employeeId);
+        search();
+        waitForEmployeeWithId(employeeId);
     }
 }
