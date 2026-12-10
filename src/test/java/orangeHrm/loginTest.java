@@ -2,6 +2,7 @@ package orangeHrm;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import pages.dashBoardPage;
 import pages.loginPage;
@@ -9,6 +10,7 @@ import utilities.Driver;
 
 public class loginTest {
 
+    @Tag("tc-01")
     @Test
     public void userLoginLogout() {
 
@@ -27,6 +29,7 @@ public class loginTest {
 
     }
 
+    @Tag("tc-03")
     @Test
     public void wrongPasswordLogin() {
 
@@ -43,6 +46,7 @@ public class loginTest {
 
     }
 
+    @Tag("tc-02")
     @Test
     public void wrongUsernameLogin() {
 
@@ -59,6 +63,7 @@ public class loginTest {
 
     }
 
+    @Tag("tc-04")
     @Test
     public void emptyUsernameShowsRequiredMessage() {
         Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
@@ -67,9 +72,11 @@ public class loginTest {
         page.login("", "admin123");
 
         assertTrue(page.userNameRequiredText());
+        assertFalse(page.passwordRequiredText());
         assertTrue(page.loginPageDisplayed());
     }
 
+    @Tag("tc-05")
     @Test
     public void emptyPasswordShowsRequiredMessage() {
         Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
@@ -78,6 +85,7 @@ public class loginTest {
         page.login("Admin", "");
 
         assertTrue(page.passwordRequiredText());
+        assertFalse(page.userNameRequiredText());
         assertTrue(page.loginPageDisplayed());
     }
 
