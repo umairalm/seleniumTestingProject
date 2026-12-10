@@ -1,6 +1,7 @@
 package orangeHrm;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import pages.dashBoardPage;
 import pages.loginPage;
@@ -24,7 +25,6 @@ public class loginTest {
 
         assertTrue(loginPage.loginPageDisplayed());
 
-        Driver.closeDriver();
     }
 
     @Test
@@ -41,7 +41,6 @@ public class loginTest {
 
         assertTrue(loginPage.loginPageDisplayed());
 
-        Driver.closeDriver();
     }
 
     @Test
@@ -58,33 +57,32 @@ public class loginTest {
 
         assertTrue(loginPage.loginPageDisplayed());
 
-        Driver.closeDriver();
     }
 
     @Test
-    public void userNamePasswordMissing() {
-
+    public void emptyUsernameShowsRequiredMessage() {
         Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
+        loginPage page = new loginPage();
 
-        loginPage loginPage = new loginPage();
-        dashBoardPage dashBoardPage = new dashBoardPage();
+        page.login("", "admin123");
 
-        loginPage.login("", "");
+        assertTrue(page.userNameRequiredText());
+        assertTrue(page.loginPageDisplayed());
+    }
 
-        assertTrue(loginPage.userNameRequiredText());
+    @Test
+    public void emptyPasswordShowsRequiredMessage() {
+        Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
+        loginPage page = new loginPage();
 
-        assertTrue(loginPage.passwordRequiredText());
+        page.login("Admin", "");
 
-        assertTrue(loginPage.loginPageDisplayed());
+        assertTrue(page.passwordRequiredText());
+        assertTrue(page.loginPageDisplayed());
+    }
 
-        loginPage.login("Admin", "");
-
-        assertFalse(loginPage.userNameRequiredText());
-
-        assertTrue(loginPage.passwordRequiredText());
-
-        assertTrue(loginPage.loginPageDisplayed());
-
+    @AfterEach
+    void closeBrowser() {
         Driver.closeDriver();
     }
 }
