@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrangeHRM Test Execution Report</title>
+<style>
+  :root { color-scheme: light; --ink: #192733; --muted: #485967; --line: #dbe3e9; --surface: #f4f7f9; --passed: #19734d; --failed: #b42334; --pending: #a86613; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+  main { width: min(1100px, 100% - 2rem); margin: 2.5rem auto; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; }
+  h2 { margin: 2rem 0 .8rem; font-size: 1.4rem; }
+  a { color: #12558b; text-underline-offset: .15em; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .65rem .8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--surface); }
+  td:first-child, .status { white-space: nowrap; }
+  .status { font-weight: 650; }
+  .pass-label { color: var(--passed); }
+  .pending-label { color: #8b510a; }
+  .outcomes { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: center; margin: 1rem 0; }
+  .pie { width: 9rem; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--passed) 0 87.5%, var(--failed) 87.5% 87.5%, var(--pending) 87.5% 100%); }
+  .legend { list-style: none; padding: 0; margin: .5rem 0 0; }
+  .legend li { margin: .2rem 0; }
+  .swatch { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; margin-right: .5rem; }
+  .swatch.pass { background: var(--passed); }
+  .swatch.fail { background: var(--failed); }
+  .swatch.pending { background: var(--pending); }
+  pre { background: var(--surface); padding: .8rem; overflow-x: auto; }
+  @media print { main { width: 100%; margin: 0; } tr, figure { break-inside: avoid; } .pie, .swatch { print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<main>
+<h1>OrangeHRM Test Execution Report</h1>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Field</th><th scope="col">Details</th></tr></thead>
+<tbody>
+<tr><td>Project</td><td>OrangeHRM Starter UI testing</td></tr>
+<tr><td>Course</td><td>SENG6265</td></tr>
+<tr><td>Project team</td><td>Umair Mallick and Aamir Mallick</td></tr>
+<tr><td>Execution date</td><td>December 9, 2026, Pacific time</td></tr>
+<tr><td>Basis</td><td>OrangeHRM Software Testing Project Proposal and OrangeHRM Test Plan v1.0</td></tr>
+<tr><td>Target</td><td>Hosted OrangeHRM Starter demo</td></tr>
+<tr><td>Environment</td><td>Windows 11, Google Chrome 158, Java 17.0.20.1</td></tr>
+<tr><td>Tools</td><td>Selenium 4.50.0, JUnit Jupiter 5.14.4, Maven 3.9.9, Surefire 3.5.5</td></tr>
+<tr><td>Source</td><td>Branch <code>aamir</code>, base commit <code>4f0057d</code>, with local test changes included</td></tr>
+<tr><td>OrangeHRM build</td><td>Unknown</td></tr>
+</tbody></table></div>
+<h2>Execution summary</h2>
+<figure class="outcomes">
+  <div class="pie" role="img" aria-label="14 passed, 0 failed, 2 not run"></div>
+  <figcaption>
+    <strong>Results for 16 planned cases</strong>
+    <ul class="legend">
+      <li><span class="swatch pass"></span>Passed <strong>14 (87.5%)</strong></li>
+      <li><span class="swatch fail"></span>Failed <strong>0 (0%)</strong></li>
+      <li><span class="swatch pending"></span>Not run <strong>2 (12.5%)</strong></li>
+    </ul>
+  </figcaption>
+</figure>
+<p><strong>Automation passed.</strong> The full Chrome run finished at 7:02 p.m. Pacific in 2 minutes 52 seconds. All 13 automated tests passed, with zero failures, errors, or skips.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Coverage</th><th scope="col">Total</th><th scope="col">Passed</th><th scope="col">Failed or errored</th><th scope="col">Not run</th></tr></thead>
+<tbody>
+<tr><td>Login tests</td><td>7</td><td>7</td><td>0</td><td>0</td></tr>
+<tr><td>PIM tests</td><td>6</td><td>6</td><td>0</td><td>0</td></tr>
+<tr><td>Revised test plan cases</td><td>16</td><td>14</td><td>0</td><td>2</td></tr>
+</tbody></table></div>
+<p>The pass rate was <strong>100% for executed plan cases</strong>. <strong>14 of 16 planned cases</strong> have passing evidence. Plan cases and automated test methods have different totals because some methods cover multiple cases, TC-07 uses two methods, and the delete test is outside the plan.</p>
+<p>The proposal's TC-09, search for a nonexistent employee ID, was removed from the revised plan and has no direct execution result. The suite separately checks that a newly created employee disappears from search after deletion.</p>
+<h2>Results by test plan case</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Case</th><th scope="col">Test and expected outcome</th><th scope="col">Observed result</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>TC-01</td><td>Submit valid credentials. The dashboard and signed-in controls should be available.</td><td>The dashboard opened and the account menu supported logout.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-02</td><td>Submit an invalid username and valid password. The login should be rejected.</td><td>The invalid-credentials message appeared and the login page remained visible.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-03</td><td>Submit a valid username and invalid password. The login should be rejected.</td><td>The invalid-credentials message appeared and the login page remained visible.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-04</td><td>Leave the username blank and enter a valid password. Only the username should show required feedback.</td><td>The username warning appeared, the password warning was absent, and the login page remained visible.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-05</td><td>Enter a valid username and leave the password blank. Only the password should show required feedback.</td><td>The password warning appeared, the username warning was absent, and the login page remained visible.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-06</td><td>Save an employee with synthetic names and search by the assigned ID. The profile and saved employee data should be available.</td><td>The profile opened and the search returned the assigned ID and all three submitted names.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-07</td><td>Leave each required name blank in a separate Add Employee attempt. The form should stay open with field-specific feedback and no record should be created.</td><td>Both attempts showed the relevant required message. The form stayed open and each pending ID returned no results.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-08</td><td>Search for a known employee by exact ID. The result should contain the expected employee and exclude other IDs.</td><td>The search returned one row with the expected ID and submitted name.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-10</td><td>Edit the employee’s last name, save, and reopen the profile. The new name should persist and the ID and first name should remain the same.</td><td>The reopened profile showed the updated last name, original ID, and original first name.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-11</td><td>Run a search using an employee ID, then click Reset. Search controls should return to their defaults.</td><td>The test found the employee, reset the search, and compared all filter values with the original defaults.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-12</td><td>Sign out and revisit the same PIM URL. The application should require authentication.</td><td>Logout returned to the login page, and reopening the employee list showed the login page again.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-14</td><td>Sign in, add an employee, search, edit the last name, search again, reopen, and sign out. The same ID and saved name should be visible through the workflow.</td><td>The updated name appeared in the list and reopened profile with the original ID. Logout returned to login.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-18</td><td>Attempt to create a second employee with a duplicate ID. The original record should remain unchanged.</td><td>Manual execution pending.</td><td><span class="status pending-label">Not Run</span></td></tr>
+<tr><td>TC-19</td><td>Attempt to use an employee ID one character above the confirmed maximum. The invalid value should be prevented or rejected.</td><td>Confirm the allowed limit and execute the manual case.</td><td><span class="status pending-label">Not Run</span></td></tr>
+<tr><td>TC-20</td><td>Submit both login fields blank. Both fields should show required feedback.</td><td>Both warnings appeared and the login page remained visible.</td><td><span class="status pass-label">Pass</span></td></tr>
+<tr><td>TC-21</td><td>Submit an unused username and an incorrect password together. Authentication should be rejected.</td><td>The invalid-credentials message appeared and the login page remained visible.</td><td><span class="status pass-label">Pass</span></td></tr>
+</tbody></table></div>
+<p>The suite also ran <code>deletedEmployeeDisappearsFromSearch</code>, which creates an employee, selects the matching record, confirms deletion, and checks that the filtered search shows no records. Result: <strong>Pass</strong>.</p>
+<h2>Issues and follow-up</h2>
+<ul>
+<li>The earlier full run timed out waiting for the single-row delete confirmation. The test now selects the one matching employee and uses <strong>Delete Selected</strong>. The earlier timeout was recorded as an automation error.</li>
+<li>Chrome reported a DevTools protocol version mismatch with Selenium during execution. The suite result below reflects the WebDriver test outcomes.</li>
+<li>Manual acceptance and exploratory sessions, Jira defect records, and macOS execution are outside the evidence summarized here. TC-18 and TC-19 still need manual results before plan sign-off.</li>
+</ul>
+<h2>Reproduction and evidence</h2>
+<p>Run from the project root. The local Java 17 compiler overrides apply to this run. The project POM declares Java 25.</p>
+<pre><code>mvn -B -ntp '-Dmaven.repo.local=target/maven-cache' '-Dmaven.compiler.source=17' '-Dmaven.compiler.target=17' test</code></pre>
+<ul>
+<li>Login evidence. <a href="target/surefire-reports/orangeHrm.loginTest.txt">Surefire text report</a> · <a href="target/surefire-reports/TEST-orangeHrm.loginTest.xml">JUnit XML</a> · <a href="src/test/java/orangeHrm/loginTest.java">Test source</a></li>
+<li>Employee management evidence. <a href="target/surefire-reports/orangeHrm.PimTest.txt">Surefire text report</a> · <a href="target/surefire-reports/TEST-orangeHrm.PimTest.xml">JUnit XML</a> · <a href="src/test/java/orangeHrm/PimTest.java">Test source</a></li>
+</ul>
+</main>
+</body>
+</html>

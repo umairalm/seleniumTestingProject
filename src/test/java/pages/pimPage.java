@@ -4,6 +4,7 @@ import com.github.javafaker.Faker;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -244,26 +245,52 @@ public class pimPage {
 
     public String addEmployee(String firstName, String middleName, String lastName) {
         clickAdd();
-        enterText(firstNameInput, firstName);
-        enterText(middleNameInput, middleName);
-        enterText(lastNameInput, lastName);
-        String id = wait.until(driver -> {
-            String value = newEmployeeId.getDomProperty("value");
-            return value == null || value.isBlank() ? null : value;
-        });
+        fillEmployeeNames(firstName, middleName, lastName);
+        String id = getFormEmployeeId();
         submitEmployeeForm();
         wait.until(ExpectedConditions.urlContains("/pim/viewPersonalDetails/empNumber/"));
         return id;
+    }
+
+    public void fillEmployeeNames(String firstName, String middleName, String lastName) {
+        enterText(firstNameInput, firstName);
+        enterText(middleNameInput, middleName);
+        enterText(lastNameInput, lastName);
+    }
+
+    public String getFormEmployeeId() {
+        return wait.until(driver -> {
+            String value = newEmployeeId.getDomProperty("value");
+            return value == null || value.isBlank() ? null : value;
+        });
     }
 
     public void submitEmployeeForm() {
         click(saveEmployeeBtn);
     }
 
-    public void waitForRequiredNameErrors() {
-        By requiredNameErrors = By.xpath("//input[@name='firstName' or @name='lastName']"
+    public void waitForRequiredNameError(String fieldName) {
+        By requiredNameError = By.xpath("//input[@name='" + fieldName + "']"
                 + "/parent::div/following-sibling::span[normalize-space()='Required']");
-        wait.until(ExpectedConditions.numberOfElementsToBe(requiredNameErrors, 2));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(requiredNameError));
+    }
+
+    public void waitForNameValidationError(String fieldName) {
+        By nameError = By.xpath("//input[@name='" + fieldName + "']"
+                + "/parent::div/following-sibling::span[contains(@class, 'oxd-input-field-error-message')]");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(nameError));
+    }
+
+    public List<String> getSearchFilters() {
+        return List.of(employeeName.getDomProperty("value"), getEmployeeIdFilter(), employmentStatus.getText(),
+                include.getText(), supervisorName.getDomProperty("value"), jobTitle.getText(), subUnit.getText());
+    }
+
+    public void waitForOnlyEmployeeWithId(String id) {
+        wait.until(ExpectedConditions.refreshed(driver -> {
+            List<WebElement> rows = employeeRows;
+            return rows.size() == 1 && rowHasId(rows.get(0), id);
+        }));
     }
 
     public void toggleFilters() {
@@ -320,6 +347,21 @@ public class pimPage {
         wait.until(ExpectedConditions.visibilityOf(updateSuccessToast));
     }
 
+    public void updateEmployeeLastName(String lastName) {
+        getFormEmployeeId();
+        enterText(lastNameInput, lastName);
+        submitEmployeeForm();
+        wait.until(ExpectedConditions.visibilityOf(updateSuccessToast));
+    }
+
+    public String getProfileLastName() {
+        return lastNameInput.getDomProperty("value");
+    }
+
+    public String getProfileFirstName() {
+        return firstNameInput.getDomProperty("value");
+    }
+
     public String getEmployeeFirstAndMiddleNames(String id) {
         return findEmployeeRow(id).findElements(ROW_CELLS).get(2).getText().trim();
     }
@@ -342,7 +384,8 @@ public class pimPage {
     }
 
     public void openDeleteSelectedDialog() {
-        click(deleteSelectedBtn);
+        WebElement button = wait.until(ExpectedConditions.elementToBeClickable(deleteSelectedBtn));
+        new Actions(Driver.getDriver()).moveToElement(button).click().perform();
         wait.until(ExpectedConditions.visibilityOfElementLocated(DELETE_CONFIRM_BUTTON));
     }
 

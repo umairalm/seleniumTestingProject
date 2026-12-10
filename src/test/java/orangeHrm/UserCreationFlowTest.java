@@ -1,6 +1,7 @@
 package orangeHrm;
 
 import net.datafaker.Faker;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -14,47 +15,49 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class UserCreationFlowTest {
 
-    private pimPage pimPage = new pimPage();
+    private pimPage pimPage;
 
     @BeforeEach
     void openEmployeeList() {
         Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
         new loginPage().login("Admin", "admin123");
+        pimPage = new pimPage();
         pimPage.open();
     }
 
-    @Tag("@e2e")
+    @Tag("e2e")
     @Test
     public void createuserAndSearch() {
         Faker faker = new Faker();
 
-        pimPage.clickAdd();
-
         String firstName = faker.name().firstName();
         String middleName = faker.name().firstName();
         String lastName = faker.name().lastName();
-        String empId = "EMP-000";
-        pimPage.enterNewEmployeeDetails(firstName,middleName,lastName, empId, false);
+        String empId = pimPage.addEmployee(firstName, middleName, lastName);
 
-        assertTrue(pimPage.successToast().isDisplayed());
-
-        pimPage.searchForEmployeeId(empId);
+        pimPage.open();
+        pimPage.enterEmployeeId(empId);
+        pimPage.search();
+        pimPage.waitForOnlyEmployeeWithId(empId);
         assertEquals(firstName + " " + middleName, pimPage.getEmployeeFirstAndMiddleNames(empId));
         assertEquals(lastName, pimPage.getEmployeeLastName(empId));
 
-        pimPage.openDeleteDialogForEmployee(empId);
+        pimPage.selectEmployee(empId);
+        pimPage.openDeleteSelectedDialog();
         pimPage.confirmDelete();
 
         pimPage.enterEmployeeId(empId);
         pimPage.search();
-        assertTrue(pimPage.noRecordFindDisplayed());
+        pimPage.waitForNoEmployeesFound();
 
         dashBoardPage dashBoardPage = new dashBoardPage();
         dashBoardPage.logout();
 
         assertTrue(new loginPage().loginPageDisplayed());
+    }
 
-
+    @AfterEach
+    void closeBrowser() {
         Driver.closeDriver();
     }
 }

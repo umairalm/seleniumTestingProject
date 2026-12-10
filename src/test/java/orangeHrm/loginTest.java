@@ -6,11 +6,13 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import pages.dashBoardPage;
 import pages.loginPage;
+import pages.pimPage;
 import utilities.Driver;
 
 public class loginTest {
 
     @Tag("tc-01")
+    @Tag("tc-12")
     @Test
     public void userLoginLogout() {
 
@@ -23,8 +25,12 @@ public class loginTest {
 
         assertTrue(loginPage.dashBoardPageDisplayed());
 
+        new pimPage().open();
+        String employeeListUrl = Driver.getDriver().getCurrentUrl();
         dashBoardPage.logout();
 
+        assertTrue(loginPage.loginPageDisplayed());
+        Driver.getDriver().get(employeeListUrl);
         assertTrue(loginPage.loginPageDisplayed());
 
     }
@@ -86,6 +92,31 @@ public class loginTest {
 
         assertTrue(page.passwordRequiredText());
         assertFalse(page.userNameRequiredText());
+        assertTrue(page.loginPageDisplayed());
+    }
+
+    @Tag("tc-20")
+    @Test
+    public void bothLoginFieldsAreRequired() {
+        Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
+        loginPage page = new loginPage();
+
+        page.login("", "");
+
+        assertTrue(page.userNameRequiredText());
+        assertTrue(page.passwordRequiredText());
+        assertTrue(page.loginPageDisplayed());
+    }
+
+    @Tag("tc-21")
+    @Test
+    public void rejectsInvalidUsernameAndPasswordTogether() {
+        Driver.getDriver().get("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
+        loginPage page = new loginPage();
+
+        page.login("UnknownTestUser", "wrong-test-password");
+
+        assertTrue(page.invalidCredDisplayed());
         assertTrue(page.loginPageDisplayed());
     }
 

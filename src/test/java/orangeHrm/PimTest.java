@@ -3,15 +3,14 @@ package orangeHrm;
 import com.github.javafaker.Faker;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.openqa.selenium.ElementClickInterceptedException;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import pages.dashBoardPage;
 import pages.loginPage;
 import pages.pimPage;
 import utilities.Driver;
 
-import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -28,6 +27,8 @@ public class PimTest {
         pim.open();
     }
 
+    @Tag("tc-06")
+    @Tag("tc-08")
     @Test
     void canFindNewEmployeeById() {
         Faker faker = new Faker();
@@ -41,46 +42,83 @@ public class PimTest {
         assertEquals(lastName, pim.getEmployeeLastName(employeeId));
     }
 
+    @Tag("tc-07")
     @Test
-    void cannotAddEmployeeWithoutFirstAndLastName() {
-        pim.clickAdd();
-        pim.submitEmployeeForm();
-        pim.waitForRequiredNameErrors();
+    void cannotAddEmployeeWithoutFirstName() {
+        checkRequiredName("", "Tester", "firstName");
     }
 
+    @Tag("tc-07")
+    @Test
+    void cannotAddEmployeeWithoutLastName() {
+        checkRequiredName("Taylor", "", "lastName");
+    }
+
+    private void checkRequiredName(String firstName, String lastName, String missingField) {
+        pim.clickAdd();
+        pim.fillEmployeeNames(firstName, "", lastName);
+        String employeeId = pim.getFormEmployeeId();
+        String addEmployeeUrl = Driver.getDriver().getCurrentUrl();
+        pim.submitEmployeeForm();
+        pim.waitForRequiredNameError(missingField);
+        assertEquals(addEmployeeUrl, Driver.getDriver().getCurrentUrl());
+
+        pim.open();
+        pim.enterEmployeeId(employeeId);
+        pim.search();
+        pim.waitForNoEmployeesFound();
+    }
+
+    @Tag("tc-11")
     @Test
     void resetClearsEmployeeIdFilter() {
-        pim.enterEmployeeId("1234");
-        assertEquals("1234", pim.getEmployeeIdFilter());
+        String employeeId = pim.addRandomEmployee();
+        pim.open();
+        List<String> defaultFilters = pim.getSearchFilters();
+        pim.enterEmployeeId(employeeId);
+        pim.search();
+        pim.waitForOnlyEmployeeWithId(employeeId);
 
         pim.reset();
-        assertEquals("", pim.getEmployeeIdFilter());
+        assertEquals(defaultFilters, pim.getSearchFilters());
     }
 
+    @Tag("tc-10")
+    @Tag("tc-14")
     @Test
-    void canChangeEmployeeFirstName() {
-        String employeeId = pim.addRandomEmployee();
-        String newFirstName = "UpdatedEmployee";
+    void canUpdateAndReopenEmployeeBeforeLogout() {
+        String firstName = "Taylor";
+        String employeeId = pim.addEmployee(firstName, "", "Tester");
+        String newLastName = "UpdatedTester";
 
         searchForEmployee(employeeId);
         pim.editEmployee(employeeId);
-        pim.updateEmployeeFirstName(newFirstName);
+        pim.updateEmployeeLastName(newLastName);
 
         searchForEmployee(employeeId);
-        String savedNames = pim.getEmployeeFirstAndMiddleNames(employeeId);
-        assertTrue(savedNames.equals(newFirstName) || savedNames.startsWith(newFirstName + " "),
-                "Expected the name to start with " + newFirstName + ", but found " + savedNames);
+        assertEquals(newLastName, pim.getEmployeeLastName(employeeId));
+        pim.editEmployee(employeeId);
+        assertEquals(employeeId, pim.getFormEmployeeId());
+        assertEquals(firstName, pim.getProfileFirstName());
+        assertEquals(newLastName, pim.getProfileLastName());
+
+        new dashBoardPage().logout();
+        assertTrue(new loginPage().loginPageDisplayed());
     }
 
+    @Tag("employee-deletion")
     @Test
     void deletedEmployeeDisappearsFromSearch() {
         String employeeId = pim.addRandomEmployee();
         searchForEmployee(employeeId);
-        pim.openDeleteDialogForEmployee(employeeId);
+        pim.selectEmployee(employeeId);
+        pim.openDeleteSelectedDialog();
         pim.confirmDelete();
         pim.waitForNoEmployeesFound();
     }
 
+    @Tag("tc-06")
+    @Tag("employee-name-boundary")
     @Test
     void oneCharacterFirstName(){
         Faker faker = new Faker();
@@ -88,18 +126,22 @@ public class PimTest {
         String firstName = "A".repeat(1);
         String lastName = faker.name().lastName();
 
-        createEmpSaved(firstName,lastName);
+        createEmpSaved(firstName, lastName);
     }
 
+    @Tag("tc-06")
+    @Tag("employee-name-boundary")
     @Test
     void oneCharacterLastName(){
         Faker faker = new Faker();
 
         String firstName = faker.name().firstName();
         String lastName = "B".repeat(1);
-        createEmpSaved(firstName,lastName);
+        createEmpSaved(firstName, lastName);
     }
 
+    @Tag("tc-06")
+    @Tag("employee-name-boundary")
     @Test
     void twoCharacterFirstName(){
         Faker faker = new Faker();
@@ -107,18 +149,22 @@ public class PimTest {
         String firstName = "A".repeat(2);
         String lastName = faker.name().lastName();
 
-        createEmpSaved(firstName,lastName);
+        createEmpSaved(firstName, lastName);
     }
 
+    @Tag("tc-06")
+    @Tag("employee-name-boundary")
     @Test
     void twoCharacterLastName(){
         Faker faker = new Faker();
 
         String firstName = faker.name().firstName();
         String lastName = "B".repeat(2);
-        createEmpSaved(firstName,lastName);
+        createEmpSaved(firstName, lastName);
     }
 
+    @Tag("tc-06")
+    @Tag("employee-name-boundary")
     @Test
     void thirtyCharacterFirstName(){
         Faker faker = new Faker();
@@ -126,9 +172,11 @@ public class PimTest {
         String firstName = "A".repeat(30);
         String lastName = faker.name().lastName();
 
-        createEmpSaved(firstName,lastName);
+        createEmpSaved(firstName, lastName);
     }
 
+    @Tag("tc-06")
+    @Tag("employee-name-boundary")
     @Test
     void thirtyCharacterLastName(){
         Faker faker = new Faker();
@@ -136,9 +184,11 @@ public class PimTest {
         String firstName = faker.name().firstName();
         String lastName = "B".repeat(30);
 
-        createEmpSaved(firstName,lastName);
+        createEmpSaved(firstName, lastName);
     }
 
+    @Tag("tc-06")
+    @Tag("employee-name-boundary")
     @Test
     void twentyNineCharacterFirstName(){
         Faker faker = new Faker();
@@ -146,9 +196,11 @@ public class PimTest {
         String firstName = "A".repeat(29);
         String lastName = faker.name().lastName();
 
-        createEmpSaved(firstName,lastName);
+        createEmpSaved(firstName, lastName);
     }
 
+    @Tag("tc-06")
+    @Tag("employee-name-boundary")
     @Test
     void twentyNineCharacterLastName(){
         Faker faker = new Faker();
@@ -156,18 +208,20 @@ public class PimTest {
         String firstName = faker.name().firstName();
         String lastName = "B".repeat(29);
 
-        createEmpSaved(firstName,lastName);
+        createEmpSaved(firstName, lastName);
     }
 
+    @Tag("employee-name-boundary")
     @Test
     void thirtyOneCharacterFirstName(){
         Faker faker = new Faker();
 
         String firstName = "A".repeat(31);
         String lastName = faker.name().lastName();
-        createEmpDenied(firstName,lastName);
+        createEmpDenied(firstName, lastName, "firstName");
     }
 
+    @Tag("employee-name-boundary")
     @Test
     void thirtyOneCharacterLastName(){
         Faker faker = new Faker();
@@ -175,7 +229,7 @@ public class PimTest {
         String firstName = faker.name().firstName();
         String lastName = "B".repeat(31);
 
-        createEmpDenied(firstName,lastName);
+        createEmpDenied(firstName, lastName, "lastName");
     }
 
 
@@ -183,36 +237,24 @@ public class PimTest {
         pim.open();
         pim.enterEmployeeId(employeeId);
         pim.search();
-        pim.waitForEmployeeWithId(employeeId);
+        pim.waitForOnlyEmployeeWithId(employeeId);
     }
 
     private void createEmpSaved(String firstName, String lastName) {
-        pim.clickAdd();
-        pim.enterNewEmpFirstName.sendKeys(firstName);
-        pim.enterNewEmpLastName.sendKeys(lastName);
-        pim.saveEmpBtn.click();
-        assertTrue(pim.successToast().isDisplayed());
+        String employeeId = pim.addEmployee(firstName, "", lastName);
+        searchForEmployee(employeeId);
+        assertEquals(firstName, pim.getEmployeeFirstAndMiddleNames(employeeId));
+        assertEquals(lastName, pim.getEmployeeLastName(employeeId));
     }
 
-    private void createEmpDenied(String firstName, String lastName) {
+    private void createEmpDenied(String firstName, String lastName, String invalidField) {
         pim.clickAdd();
-        pim.enterNewEmpFirstName.sendKeys(firstName);
-        pim.enterNewEmpLastName.sendKeys(lastName);
-        try {
-            pim.saveEmpBtn.click();
-
-            // Wait for the application to process the submission
-            Thread.sleep(1500);
-
-            // Verify employee was not saved
-            assertTrue(pim.addEmployeeTabOpen());
-            assertTrue(pim.addEmployeeTabOpen());
-
-        } catch (ElementClickInterceptedException | InterruptedException e) {
-            System.out.println("Save click was intercepted: " + e.getMessage());
-        }
+        pim.fillEmployeeNames(firstName, "", lastName);
+        String addEmployeeUrl = Driver.getDriver().getCurrentUrl();
+        pim.submitEmployeeForm();
+        pim.waitForNameValidationError(invalidField);
+        assertEquals(addEmployeeUrl, Driver.getDriver().getCurrentUrl());
     }
-
 
     @AfterEach
     void closeBrowser() {
